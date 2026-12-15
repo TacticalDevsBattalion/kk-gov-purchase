@@ -13,7 +13,7 @@
 .vscode
 .run
 docker
-deploy.yaml
+k8s/
 docker-compose*.yml
 README.md
 .

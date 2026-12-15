@@ -1,0 +1,27 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: purchase
+  namespace: ${NAMESPACE}
+  annotations:
+    cert-manager.io/cluster-issuer: k2-intermediate-issuer
+    # Завантаження файлів (до MAX_UPLOAD_MB) на повільному каналі не має рватися дефолтним таймаутом.
+    haproxy.org/timeout-server: "300s"
+spec:
+  ingressClassName: haproxy
+  tls:
+    - hosts:
+        - purchase.gov.kub.k2.lan
+      secretName: purchase-tls-secret
+  rules:
+    - host: purchase.gov.kub.k2.lan
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: purchase
+                port:
+                  name: http

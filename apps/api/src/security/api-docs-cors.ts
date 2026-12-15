@@ -5,7 +5,7 @@ import { config } from '../config';
  * CORS для «Документації API» (kk-api-docs, 1.3.0): її «Try it out» викликає API з браузера людини, з її власною
  * сесією (кука `sid`, `SameSite=Lax` — сервіси на тому самому сайті `*.kub.k2.lan`, тож кука йде і так).
  *
- * Рівно один origin — `API_DOCS_ORIGIN` (`config.apiDocsOrigin`; у deploy.yaml `https://api-docs.kub.k2.lan`).
+ * Рівно один origin — `API_DOCS_ORIGIN` (`config.apiDocsOrigin`; у k8s/ `https://api-docs.kub.k2.lan`).
  * Порожньо — CORS немає, як і раніше. Лише точний збіг `Origin` отримує `Access-Control-Allow-Origin` (саме цей
  * origin, ніколи `*` і ніколи «що прийшло») з credentials; будь-який інший — нічого, браузер не віддасть відповідь
  * своїй сторінці, а preflight для запису з JSON чи власним заголовком не пройде.

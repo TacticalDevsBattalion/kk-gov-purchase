@@ -36,7 +36,7 @@ type Env = Record<string, string | undefined>;
 
 /**
  * Перемикачі середовища `K2_SECURITY_PRINT` / `K2_SECURITY_WATERMARK` (`on`/`off`) — лише dev і стенди, у проді їх
- * немає (deploy.yaml). Кожен — подія `config_override` на старті (security.controller.ts), тобто видно в SIEM.
+ * немає (k8s/). Кожен — подія `config_override` на старті (security.controller.ts), тобто видно в SIEM.
  */
 export function securityOverrides(env: Env = process.env) {
   return overridesFromEnv(env);

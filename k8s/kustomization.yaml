@@ -1,0 +1,49 @@
+# =============================================================================
+# Purchase (order-tracking) — Kubernetes deployment
+# -----------------------------------------------------------------------------
+# Підстановка змінних — та сама, що й в інших сервісах: Jenkins підставляє ${NAMESPACE},
+# ${REPOSITORY} і ${IMAGE_TAG}; застосувати, наприклад:
+#     k2App: ${…} → kubectl kustomize k8s/ → kubectl apply
+# Ім'я сервісу (purchase) і хост (purchase.gov.kub.k2.lan) задані тут явно.
+#
+# Оновлення без простою працює ЛИШЕ через RollingUpdate Deployment-а (maxSurge 1, maxUnavailable 0).
+# Тобто кожен деплой має міняти pod template:
+#   * унікальний ${IMAGE_TAG} на кожну збірку (imagePullPolicy IfNotPresent + той самий тег =
+#     apply нічого не змінює, а старий образ на вузлі лишається старим);
+#   * якщо тег той самий — `kubectl -n ${NAMESPACE} rollout restart deploy/purchase`.
+#
+# Один образ (Dockerfile у корені репозиторію) і один контейнер: NestJS на порту 3000 віддає /api/* і роздає
+# зібраний фронт (apps/web/dist). Схему БД застосунок накочує сам на старті (TypeORM migrationsRun).
+#
+# Секрет purchase-secret створюється руками, у yaml його немає. БД — окремий інстанс на local.storage:
+#     kubectl -n ${NAMESPACE} create secret generic purchase-secret \
+#       --from-literal=DATABASE_URL='postgres://purchase:<пароль>@local.storage:5437/purchase' \
+#       --from-literal=KEYCLOAK_CLIENT_SECRET='<secret клієнта purchase у Keycloak>' \
+#       --from-literal=SESSION_SECRET="$(openssl rand -hex 32)"
+#
+# Вхід — лише через сторінку Keycloak (Code + PKCE S256). У realm потрібен клієнт (KEYCLOAK_CLIENT_ID нижче): confidential
+# (Client authentication ON), Standard flow, PKCE S256, Direct Access Grants OFF (форми з паролем немає);
+# Valid redirect URI https://purchase.gov.kub.k2.lan/auth/callback, post-logout https://purchase.gov.kub.k2.lan/.
+# Журнал дій бачать лише користувачі з роллю realm gov-purchase-admin (Users → <користувач> → Role mapping;
+# назви — ADMIN_ROLE). Роль читається при вході: після призначення треба вийти й увійти знову.
+# SESSION_SECRET має бути сталим між викатками: сесії лежать у базі (таблиця sessions), і з новим секретом
+# кука sid перестане підписуватись — усіх викине на логін.
+#
+# Журнал дій (хто що змінив/видалив/куди клікнув) — таблиця audit_log у тій самій БД, сторінка «Журнал».
+# Записи лише додаються (тригер забороняє UPDATE/DELETE). Кліки ростуть швидко; чистка старих — свідомо,
+# власником таблиці, з вимкненим тригером audit_log_append_only. Журнал попередньої версії (вхід
+# admin:admin), якщо її викатували, збережено в audit_log_v1.
+#
+# Логи — JSON у stdout (з trace_id/span_id і користувачем); трейси й метрики — OTLP в Elastic APM
+# (apm-server.infrastructure, без токена — як у решти сервісів кластера).
+#
+# Вкладені файли (скани договорів/накладних) лежать на PVC purchase-uploads-lh (Longhorn, ReadWriteMany,
+# 2 репліки тому на awsbackup + gpu). Застосунок з 2026-12-07 — одна копія з переїздом (до того дві на різних вузлах).
+# Спільне для подів — у базі (сесії, LISTEN/NOTIFY), файли — на RWX-томі (імена — випадкові UUID).
+# Дані зі старого local-path PVC purchase-uploads переносить скрипт ДО викатки (114-pvc-migrate.sh);
+# старий PVC видаляється руками.
+# =============================================================================
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - app

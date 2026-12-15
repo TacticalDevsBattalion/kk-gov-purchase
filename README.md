@@ -119,7 +119,7 @@ apps/api         NestJS: REST API під /api, роздає зібраний ф�
 apps/web         React + Vite
 packages/shared  TypeScript-типи контракту API, спільні для бекенду і фронту
 packages/k2-styles  git-сабмодуль: теми К-2 (https://github.com/ArcKos00/k2-styles)
-deploy.yaml      Kubernetes (ConfigMap, PVC, Deployment, Service, Ingress)
+k8s/      Kubernetes (ConfigMap, PVC, Deployment, Service, Ingress)
 docker-compose.dev.yml  Postgres + Keycloak для розробки
 .run/            run configurations WebStorm
 ```
@@ -185,8 +185,8 @@ npm run dev:web                          # фронт на http://localhost:5173
 | `OTEL_CAPTURE_HEADERS` | усі HTTP-заголовки в атрибути спанів, cookie/authorization маскуються (`true`) |
 | `OTEL_CAPTURE_BODY` | тіла POST/PUT/DELETE у трейсах (тіло входу `/auth/*` — ніколи) |
 | `OTEL_SERVICE_NAME`, `ELASTIC_APM_ENVIRONMENT`, `APP_VERSION` | назва сервісу, оточення і версія в APM |
-| `API_DOCS_ORIGIN` | origin «Документації API» (`https://api-docs.kub.k2.lan` у deploy.yaml): лише йому CORS з кукі на `/api/*`, `/auth/me`, `/auth/logout` — «Try it out» з сесією людини; порожньо — CORS вимкнено |
-| `K2_SECURITY_PRINT`, `K2_SECURITY_WATERMARK` | `on`/`off` — перемкнути контроль безпекового шаблону; **лише dev і стенди** (у deploy.yaml їх немає), кожен — подія `config_override` на старті |
+| `API_DOCS_ORIGIN` | origin «Документації API» (`https://api-docs.kub.k2.lan` у k8s/): лише йому CORS з кукі на `/api/*`, `/auth/me`, `/auth/logout` — «Try it out» з сесією людини; порожньо — CORS вимкнено |
+| `K2_SECURITY_PRINT`, `K2_SECURITY_WATERMARK` | `on`/`off` — перемкнути контроль безпекового шаблону; **лише dev і стенди** (у k8s/ їх немає), кожен — подія `config_override` на старті |
 
 Решта стандартних змінних `OTEL_*` (`OTEL_TRACES_SAMPLER`, `OTEL_RESOURCE_ATTRIBUTES`, …) теж працює.
 
