@@ -67,8 +67,8 @@ COPY --from=deps /app/apps/api/node_modules apps/api/node_modules
 COPY --from=build /app/apps/api/dist apps/api/dist
 COPY --from=build /app/apps/web/dist apps/web/dist
 
-# Вкладені файли: у docker compose і Kubernetes сюди монтується том (див. deploy.yaml).
-# Процес — node (uid 1000): з ним збігається chown в initContainer deploy.yaml.
+# Вкладені файли: у docker compose і Kubernetes сюди монтується том (див. k8s/).
+# Процес — node (uid 1000): з ним збігається chown в initContainer k8s/.
 RUN mkdir -p /app/data/uploads && chown -R node:node /app/data
 ENV PORT=3000
 ENV UPLOADS_DIR=/app/data/uploads

@@ -1,0 +1,41 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: purchase-config
+  namespace: ${NAMESPACE}
+data:
+  NODE_ENV: "production"
+  PORT: "3000"
+  # Вкладені файли — на PVC (див. volumes нижче).
+  UPLOADS_DIR: "/app/data/uploads"
+  # Максимальний розмір одного файлу, МБ.
+  MAX_UPLOAD_MB: "50"
+  LOG_LEVEL: "info"
+  # Keycloak (як у litopys). Issuer — рівно той рядок, що стоїть в `iss` токенів.
+  KEYCLOAK_ISSUER: "https://auth.infrastructure.kub.k2.lan/realms/k2"   # TODO: звірити з litopys
+  KEYCLOAK_CLIENT_ID: "gov_purchase"                                        # TODO: id клієнта в Keycloak
+  # Куди браузер повертається після логіну (redirect URI = PUBLIC_URL/auth/callback); https → secure-кука.
+  PUBLIC_URL: "https://purchase.gov.kub.k2.lan"
+  # Скільки годин живе один вхід (не подовжується).
+  SESSION_MAX_HOURS: "12"
+  AUTH_DISABLED: "false"
+  # Ролі адміністратора (журнал дій), через кому. Лише власна роль застосунку — не спільна «гола» admin realm-у.
+  ADMIN_ROLE: "gov-purchase-admin"
+  # «Документація API»: її «Try it out» викликає /api/* з сесією людини — CORS з кукі лише для цього origin
+  # (apps/api/src/security/api-docs-cors.ts). Порожньо — CORS вимкнено.
+  API_DOCS_ORIGIN: "https://api-docs.kub.k2.lan"
+  # Перегляд, пошук і фільтри без входу; зміни — лише після входу. "false" — усе лише після входу.
+  ANONYMOUS_READ: "true"
+  # OpenTelemetry → Elastic APM (OTLP/HTTP): трейси, метрики, логи.
+  OTEL_SERVICE_NAME: "purchase"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://apm-server.infrastructure.svc.cluster.local:8200"
+  OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf"
+  OTEL_EXPORTER_OTLP_TIMEOUT: "10000"
+  OTEL_RESOURCE_ATTRIBUTES: "group=gov"
+  # Усі заголовки HTTP-запиту/відповіді — в атрибути спанів (cookie/authorization маскуються).
+  OTEL_CAPTURE_HEADERS: "true"
+  # Тіла POST/PUT/DELETE (JSON) у трейсах — невдалий запис можна повторити з трейсу (тіло входу /auth/* — ніколи).
+  OTEL_CAPTURE_BODY: "true"
+  # Середовище в APM
+  ELASTIC_APM_ENVIRONMENT: "${NAMESPACE}"
